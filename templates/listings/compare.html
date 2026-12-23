@@ -1,0 +1,192 @@
+
+{% extends "base.html" %}
+{% block title %}Compare Properties | RentEase{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <span class="text-primary fw-semibold">SMART PROPERTY COMPARISON</span>
+            <h2 class="fw-bold mt-2">Compare Properties</h2>
+            <p class="text-secondary">
+                Choose the best place for your needs.
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="btn btn-outline-dark">
+            ← Back to Home
+        </a>
+    </div>
+
+    {% if properties %}
+
+    <div class="alert alert-light border">
+        Comparing <strong>{{ properties|length }}</strong> of 3 properties.
+        The lowest monthly rent is highlighted in green.
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover text-center align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Feature</th>
+
+                    {% for p in properties %}
+                    <th>{{ p.title }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <!-- Image -->
+                <tr>
+                    <th>Property Image</th>
+
+                    {% for p in properties %}
+                    <td>
+                        {% if p.image %}
+                            <img src="{{ p.image.url }}"
+                                 alt="{{ p.title }}"
+                                 class="img-fluid rounded"
+                                 style="width:150px;height:110px;object-fit:cover;">
+                        {% else %}
+                            🏠 No Image
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Property Type -->
+                <tr>
+                    <th>Property Type</th>
+                    {% for p in properties %}
+                    <td>{{ p.get_property_type_display }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Room Type -->
+                <tr>
+                    <th>Room Type</th>
+                    {% for p in properties %}
+                    <td>{{ p.get_room_type_display }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Location -->
+                <tr>
+                    <th>Location</th>
+                    {% for p in properties %}
+                    <td>{{ p.area }}, {{ p.city }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Monthly Rent -->
+                <tr>
+                    <th>Monthly Rent</th>
+
+                    {% for p in properties %}
+                    <td>
+                        {% if p.monthly_rent == cheapest_rent %}
+                            <span class="badge text-bg-success mb-2">
+                                Lowest Rent
+                            </span>
+                            <br>
+                            <strong class="text-success fs-5">
+                                ₹{{ p.monthly_rent }}
+                            </strong>
+                        {% else %}
+                            <strong class="fs-5">
+                                ₹{{ p.monthly_rent }}
+                            </strong>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Deposit -->
+                <tr>
+                    <th>Security Deposit</th>
+                    {% for p in properties %}
+                    <td>₹{{ p.deposit }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Amenities -->
+                <tr>
+                    <th>Amenities</th>
+                    {% for p in properties %}
+                    <td>{{ p.amenities|default:"Not specified" }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Available Rooms -->
+                <tr>
+                    <th>Available Rooms</th>
+                    {% for p in properties %}
+                    <td>{{ p.available_rooms }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Verification -->
+                <tr>
+                    <th>Verification</th>
+                    {% for p in properties %}
+                    <td>
+                        {% if p.is_verified %}
+                            <span class="badge text-bg-success">Verified</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Not verified</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Actions -->
+                <tr>
+                    <th>Actions</th>
+
+                    {% for p in properties %}
+                    <td>
+                        <a href="{% url 'property_detail' p.pk %}"
+                           class="btn btn-dark btn-sm mb-2">
+                            View Details
+                        </a>
+
+                        <br>
+
+                        <a href="{% url 'remove_from_compare' p.pk %}"
+                           class="btn btn-outline-danger btn-sm">
+                            Remove
+                        </a>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="text-center py-5">
+        <h3 class="fw-bold">No properties selected yet!</h3>
+
+        <p class="text-secondary">
+            Add properties to compare their rent, rooms and amenities.
+        </p>
+
+        <a href="{% url 'home' %}" class="btn btn-dark">
+            Explore Properties
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

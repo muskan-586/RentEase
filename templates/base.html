@@ -1,0 +1,87 @@
+ {% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RentEase{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark nav-rent">
+  <div class="container">
+
+    <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+      ⌂ RentEase
+    </a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="nav">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
+        <a class="nav-link" href="{% url 'home' %}">
+          Find a stay
+        </a>
+
+        <a class="nav-link" href="{% url 'predict_rent' %}">
+          Smart Rent Prediction
+        </a>
+
+        {% if user.is_authenticated %}
+
+          <a class="nav-link" href="{% url 'add_property' %}">
+            List property
+          </a>
+
+          <a class="nav-link" href="{% url 'owner_dashboard' %}">
+            Dashboard
+          </a>
+
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-light">
+              Logout
+            </button>
+          </form>
+
+        {% else %}
+
+          <a class="nav-link" href="{% url 'login' %}">
+            Login
+          </a>
+
+          <a class="btn btn-light btn-sm" href="{% url 'register' %}">
+            Create account
+          </a>
+
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+
+  {% for message in messages %}
+    <div class="alert alert-info">{{ message }}</div>
+  {% endfor %}
+
+  {% block content %}{% endblock %}
+
+</main>
+
+<footer class="text-center py-4 text-secondary small">
+  RentEase · Find a place that feels like home.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

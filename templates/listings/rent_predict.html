@@ -1,0 +1,149 @@
+ {% extends "base.html" %}
+
+{% block title %}Smart Rent Prediction | RentEase{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="text-center mb-4">
+                <h1 class="fw-bold">Smart Rent Prediction</h1>
+                <p class="text-muted">
+                    Estimate the monthly rent of a PG, hostel or rental house using Machine Learning.
+                </p>
+            </div>
+
+            <div class="card shadow-sm border-0 p-4">
+
+                <h4 class="fw-bold mb-3">Enter Property Details</h4>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">City</label>
+                        <input
+                            type="text"
+                            name="city"
+                            class="form-control"
+                            placeholder="Example: Hyderabad"
+                            value="{{ city }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Area</label>
+                        <input
+                            type="text"
+                            name="area"
+                            class="form-control"
+                            placeholder="Example: JNTU"
+                            value="{{ area }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Property Type</label>
+                        <select name="property_type" class="form-select" required>
+                            <option value="">Select property type</option>
+
+                            <option value="PG" {% if property_type == "PG" %}selected{% endif %}>
+                                PG
+                            </option>
+
+                            <option value="Hostel" {% if property_type == "Hostel" %}selected{% endif %}>
+                                Hostel
+                            </option>
+
+                            <option value="House" {% if property_type == "House" %}selected{% endif %}>
+                                Rental House
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Room Type</label>
+                        <select name="room_type" class="form-select" required>
+                            <option value="">Select room type</option>
+
+                            <option value="Single" {% if room_type == "Single" %}selected{% endif %}>
+                                Single
+                            </option>
+
+                            <option value="Sharing" {% if room_type == "Sharing" %}selected{% endif %}>
+                                Sharing
+                            </option>
+
+                            <option value="1BHK" {% if room_type == "1BHK" %}selected{% endif %}>
+                                1 BHK
+                            </option>
+
+                            <option value="2BHK" {% if room_type == "2BHK" %}selected{% endif %}>
+                                2 BHK
+                            </option>
+
+                            <option value="3BHK+" {% if room_type == "3BHK+" %}selected{% endif %}>
+                                3 BHK+
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Number of Amenities</label>
+                        <input
+                            type="number"
+                            name="amenities_count"
+                            class="form-control"
+                            min="0"
+                            max="30"
+                            placeholder="Example: 5"
+                            value="{{ amenities_count }}"
+                            required
+                        >
+                        <small class="text-muted">
+                            Example: Wi-Fi, Meals, Laundry, CCTV and Water = 5 amenities.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        Predict Monthly Rent
+                    </button>
+
+                </form>
+
+                {% if error_message %}
+                    <div class="alert alert-danger mt-4">
+                        {{ error_message }}
+                    </div>
+                {% endif %}
+
+                {% if predicted_rent != None %}
+                    <div class="alert alert-success mt-4 text-center">
+                        <h5 class="fw-bold">Estimated Monthly Rent</h5>
+                        <h2 class="fw-bold">
+                            ₹{{ predicted_rent }}
+                        </h2>
+                        <p class="mb-0">
+                            This estimate was generated using the RentEase Machine Learning model.
+                        </p>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <p class="text-muted text-center mt-3 small">
+                Note: This is a demonstration model trained on 22 sample Hyderabad rental records.
+                Actual rents may differ.
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

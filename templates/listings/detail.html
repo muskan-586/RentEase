@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ property.title }} | RentEase{% endblock %}
+{% block content %}
+<a href="{% url 'home' %}" class="text-decoration-none text-secondary">← Back to search</a>
+<div class="row g-4 mt-1"><div class="col-lg-7">
+ {% if property.image %}<img src="{{ property.image.url }}" class="img-fluid rounded-4 w-100 detail-img" alt="{{ property.title }}">{% else %}<div class="property-placeholder detail-img">⌂</div>{% endif %}
+ <h1 class="mt-4">{{ property.title }}</h1><p class="text-secondary">{{ property.area }}, {{ property.city }}</p>
+ <h2 class="h5 mt-4">About this place</h2><p>{{ property.description }}</p><h2 class="h5">Facilities</h2><p>{{ property.amenities|default:"Not specified" }}</p>
+ </div><div class="col-lg-5"><div class="card p-4 shadow-sm border-0">
+ <span class="badge text-bg-success align-self-start">{{ property.get_property_type_display }}</span><h2 class="mt-3">₹{{ property.monthly_rent }} <small class="fs-6 text-secondary fw-normal">/ month</small></h2>
+ <p class="text-secondary">Deposit: ₹{{ property.deposit }} · {{ property.room_type }} · {{ property.available_rooms }} available</p>
+ <hr><h3 class="h5">Request a visit / booking</h3>
+ {% if user.is_authenticated %}<form method="post">{% csrf_token %}{{ booking_form.as_p }}<button class="btn btn-dark w-100">Send request</button></form>{% else %}<p class="text-secondary">Log in to contact the owner.</p><a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-dark w-100">Login to continue</a>{% endif %}
+ </div></div></div>
+{% endblock %}

@@ -1,0 +1,339 @@
+
+{% extends "base.html" %}
+{% block title %}Find PGs & Homes | RentEase{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero p-4 p-md-5 mb-4">
+    <span class="eyebrow">A simpler way to settle in</span>
+
+    <h1 class="display-5 fw-bold mt-2">
+        Find a place<br>that feels like home.
+    </h1>
+
+    <p class="lead text-secondary">
+        Explore PGs, hostels and rental homes in one place.
+    </p>
+
+    <form class="row g-2 search-panel mt-4" method="get">
+
+        <div class="col-md-5">
+            <input class="form-control form-control-lg"
+                   name="q"
+                   value="{{ q }}"
+                   placeholder="City, area or property name">
+        </div>
+
+        <div class="col-md-3">
+            <select class="form-select form-select-lg" name="type">
+                <option value="">All property types</option>
+                <option value="PG" {% if property_type == "PG" %}selected{% endif %}>PG</option>
+                <option value="Hostel" {% if property_type == "Hostel" %}selected{% endif %}>Hostel</option>
+                <option value="House" {% if property_type == "House" %}selected{% endif %}>Rental house</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <input class="form-control form-control-lg"
+                   type="number"
+                   name="max_rent"
+                   value="{{ max_rent }}"
+                   placeholder="Max rent ₹">
+        </div>
+
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-dark btn-lg">Search stays</button>
+        </div>
+
+    </form>
+</section>
+
+
+<!-- Smart Match Section -->
+<section class="card shadow-sm border-0 p-4 mb-5">
+
+    <div class="mb-3">
+        <span class="eyebrow">SMART PROPERTY RECOMMENDATION</span>
+
+        <h2 class="h3 fw-bold mt-2">Find Your Perfect Stay</h2>
+
+        <p class="text-secondary">
+            Tell us your preferences and RentEase will recommend suitable properties.
+        </p>
+    </div>
+
+    <form method="get" class="row g-3">
+
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Your monthly budget (₹)</label>
+            <input type="number" name="budget" class="form-control"
+                   value="{{ budget }}" placeholder="Example: 8000" min="1">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Preferred city</label>
+            <input type="text" name="city" class="form-control"
+                   value="{{ preferred_city }}" placeholder="Example: Hyderabad">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Preferred room type</label>
+
+            <select name="room" class="form-select">
+                <option value="">Any room type</option>
+                <option value="Single" {% if preferred_room == "Single" %}selected{% endif %}>Single</option>
+                <option value="Sharing" {% if preferred_room == "Sharing" %}selected{% endif %}>Sharing</option>
+                <option value="1BHK" {% if preferred_room == "1BHK" %}selected{% endif %}>1 BHK</option>
+                <option value="2BHK" {% if preferred_room == "2BHK" %}selected{% endif %}>2 BHK</option>
+                <option value="3BHK+" {% if preferred_room == "3BHK+" %}selected{% endif %}>3 BHK+</option>
+            </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-dark px-4">
+                Find My Match
+            </button>
+
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4">
+                Reset
+            </a>
+        </div>
+
+    </form>
+</section>
+
+
+<!-- Smart Recommendations -->
+{% if budget or preferred_city or preferred_room %}
+
+<section class="mb-5">
+
+    <h2 class="h3 fw-bold mb-2">Your Smart Recommendations</h2>
+
+    <p class="text-secondary">
+        Properties are ranked according to your selected preferences.
+    </p>
+
+    <div class="row g-4">
+
+        {% for item in recommendations %}
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card property-card h-100">
+
+                {% if item.property.image %}
+                    <img src="{{ item.property.image.url }}"
+                         class="card-img-top property-img"
+                         alt="{{ item.property.title }}">
+                {% else %}
+                    <div class="property-placeholder">🏠</div>
+                {% endif %}
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <span class="badge text-bg-dark">
+                            Rank #{{ forloop.counter }}
+                        </span>
+
+                        <span class="badge text-bg-success">
+                            {{ item.score }}% Match
+                        </span>
+
+                    </div>
+
+                    <div class="progress mt-3" style="height: 8px;">
+                        <div class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width: {{ item.score }}%;"
+                             aria-valuenow="{{ item.score }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+
+                    <div class="small text-secondary mt-2">
+                        {{ item.property.available_rooms }} rooms available
+                    </div>
+
+                    <h3 class="h5 mt-3">{{ item.property.title }}</h3>
+
+                    <p class="text-secondary mb-2">
+                        {{ item.property.area }}, {{ item.property.city }}
+                    </p>
+
+                    <p class="small mb-2">
+                        {{ item.property.room_type }}
+                        ·
+                        {{ item.property.get_property_type_display }}
+                    </p>
+
+                    <strong class="fs-5">
+                        ₹{{ item.property.monthly_rent }}
+                        <small class="text-secondary fw-normal">/ month</small>
+                    </strong>
+
+                    <hr>
+
+                    <p class="fw-semibold small mb-2">
+                        Why this property matches:
+                    </p>
+
+                    <ul class="small text-secondary ps-3">
+                        {% for reason in item.reasons %}
+                            <li>{{ reason }}</li>
+                        {% empty %}
+                            <li>No specific preference matched.</li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="d-flex gap-2 flex-wrap mt-3">
+
+                        <a href="{% url 'property_detail' item.property.pk %}"
+                           class="btn btn-outline-dark btn-sm">
+                            View Details
+                        </a>
+
+                        <a href="{% url 'add_to_compare' item.property.pk %}"
+                           class="btn btn-outline-primary btn-sm">
+                            Compare
+                        </a>
+
+                        <a href="{% url 'smart_rent_comparison' item.property.pk %}"
+                           class="btn btn-success btn-sm">
+                            Smart Rent Analysis
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="alert alert-info">
+                No properties match your current search filters.
+                Try changing your preferences.
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endif %}
+
+
+<!-- Available Properties -->
+<section class="mb-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <div>
+            <h2 class="h3 mb-1">Available Stays</h2>
+
+            <p class="text-secondary mb-0">
+                Admin-verified listings with available rooms
+            </p>
+        </div>
+
+        <span class="badge text-bg-light">
+            {{ properties|length }} results
+        </span>
+
+    </div>
+
+    <div class="row g-4">
+
+        {% for p in properties %}
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card property-card h-100">
+
+                {% if p.image %}
+                    <img src="{{ p.image.url }}"
+                         class="card-img-top property-img"
+                         alt="{{ p.title }}">
+                {% else %}
+                    <div class="property-placeholder">🏠</div>
+                {% endif %}
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+                        <span class="badge text-bg-success">
+                            {{ p.get_property_type_display }}
+                        </span>
+
+                        <span class="small text-secondary">
+                            {{ p.available_rooms }} room(s) available
+                        </span>
+                    </div>
+
+                    <h3 class="h5 mt-3">{{ p.title }}</h3>
+
+                    <p class="text-secondary mb-2">
+                        {{ p.area }}, {{ p.city }}
+                    </p>
+
+                    <p class="mb-3 small">
+                        {{ p.room_type }} ·
+                        {{ p.amenities|default:"Amenities not specified" }}
+                    </p>
+
+                    <strong class="fs-5">
+                        ₹{{ p.monthly_rent }}
+                        <small class="text-secondary fw-normal">/ month</small>
+                    </strong>
+
+                    <div class="d-flex gap-2 flex-wrap mt-3">
+
+                        <a href="{% url 'property_detail' p.pk %}"
+                           class="btn btn-outline-dark btn-sm">
+                            View Details
+                        </a>
+
+                        <a href="{% url 'add_to_compare' p.pk %}"
+                           class="btn btn-outline-primary btn-sm">
+                            Compare
+                        </a>
+
+                        <a href="{% url 'smart_rent_comparison' p.pk %}"
+                           class="btn btn-success btn-sm">
+                            Smart Rent Analysis
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="empty-state">
+                <h3>No verified properties yet</h3>
+
+                <p class="text-secondary">
+                    Add a property, then approve it from Django admin to make it visible here.
+                </p>
+
+                <a href="{% url 'add_property' %}" class="btn btn-dark">
+                    List a Property
+                </a>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

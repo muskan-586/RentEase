@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}List a property | RentEase{% endblock %}
+{% block content %}<div class="form-wrap"><h1 class="h2">List your property</h1><p class="text-secondary">Share accurate details. An admin must verify your listing before it appears publicly.</p>
+<form method="post" enctype="multipart/form-data" class="card p-4 border-0 shadow-sm">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark">Submit property</button></form></div>{% endblock %}

@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block title %}Smart Rent Comparison | RentEase{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <span class="badge text-bg-primary">MACHINE LEARNING FEATURE</span>
+
+        <h1 class="display-5 fw-bold mt-3">
+            Smart Rent Comparison
+        </h1>
+
+        <p class="text-secondary">
+            Compare the listed rent with our Machine Learning predicted rent.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mx-auto" style="max-width: 750px;">
+
+        <div class="card-body p-4 p-md-5">
+
+            <h2 class="h3 fw-bold mb-3">
+                {{ property.title }}
+            </h2>
+
+            <p class="text-secondary">
+                {{ property.area }}, {{ property.city }}
+            </p>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <div class="bg-light rounded p-4 h-100">
+                        <p class="text-secondary mb-2">
+                            Actual Monthly Rent
+                        </p>
+
+                        <h2 class="fw-bold">
+                            ₹{{ actual_rent }}
+                        </h2>
+
+                        <small class="text-secondary">
+                            Rent requested by property owner
+                        </small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="bg-light rounded p-4 h-100">
+                        <p class="text-secondary mb-2">
+                            ML Predicted Monthly Rent
+                        </p>
+
+                        {% if predicted_rent != None %}
+                            <h2 class="fw-bold text-primary">
+                                ₹{{ predicted_rent }}
+                            </h2>
+                        {% else %}
+                            <h2 class="fw-bold">Not available</h2>
+                        {% endif %}
+
+                        <small class="text-secondary">
+                            Estimated using Random Forest model
+                        </small>
+                    </div>
+                </div>
+
+            </div>
+
+            {% if error_message %}
+
+                <div class="alert alert-danger">
+                    {{ error_message }}
+                </div>
+
+            {% elif predicted_rent != None %}
+
+                <hr>
+
+                <h3 class="h5 fw-bold mb-3">
+                    Rent Analysis
+                </h3>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Rent difference</span>
+
+                    <strong>
+                        {% if difference > 0 %}
+                            +₹{{ difference }}
+                        {% elif difference < 0 %}
+                            -₹{{ difference|stringformat:"d"|slice:"1:" }}
+                        {% else %}
+                            ₹0
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Percentage difference</span>
+
+                    <strong>
+                        {{ percentage_difference }}%
+                    </strong>
+                </div>
+
+                {% if percentage_difference <= 10 %}
+                    <div class="alert alert-success">
+                        <h5 class="alert-heading">
+                            Close to Predicted Rent
+                        </h5>
+                        The listed rent is within 10% of the model's estimate.
+                    </div>
+
+                {% elif difference < 0 %}
+                    <div class="alert alert-success">
+                        <h5 class="alert-heading">
+                            Below Predicted Rent
+                        </h5>
+                        This property is listed below the model's estimated rent.
+                    </div>
+
+                {% else %}
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            Above Predicted Rent
+                        </h5>
+                        This property is listed above the model's estimated rent.
+                    </div>
+                {% endif %}
+
+                <p class="text-secondary small mt-3">
+                    Note: This is an approximate estimate based on a
+                    demonstration dataset of 22 sample properties.
+                    It is not a verified market valuation.
+                </p>
+
+            {% endif %}
+
+            <div class="d-flex gap-2 flex-wrap mt-4">
+
+                <a href="{% url 'property_detail' property.pk %}"
+                   class="btn btn-dark">
+                    View Property
+                </a>
+
+                <a href="{% url 'home' %}"
+                   class="btn btn-outline-secondary">
+                    Back to Home
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
